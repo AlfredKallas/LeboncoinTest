@@ -1,0 +1,30 @@
+package com.example.leboncointestapp.presentation.operations.mappers
+
+import com.example.leboncointestapp.domain.models.Account
+import com.example.leboncointestapp.presentation.operations.models.AccountOperationsScreenModel
+import com.example.leboncointestapp.utils.currencyformatter.CurrencyFormatter
+
+interface AccountOperationsScreenModelMapper {
+    fun toUIModel(
+        account: Account
+    ): AccountOperationsScreenModel
+}
+
+class AccountOperationsScreenModelMapperImpl(
+    private val operationUiModelMapper: OperationUiModelMapper,
+    private val currencyFormatter: CurrencyFormatter
+): AccountOperationsScreenModelMapper {
+    override fun toUIModel(
+        account: Account
+    ): AccountOperationsScreenModel {
+        val totalBalanceFormatter = currencyFormatter.format(
+            amount = account.balance
+        )
+        return AccountOperationsScreenModel(
+            accountTitle = account.label.orEmpty(),
+            totalBalance = totalBalanceFormatter,
+            operations = operationUiModelMapper.toUIModelList(account.operations.orEmpty())
+        )
+    }
+
+}
