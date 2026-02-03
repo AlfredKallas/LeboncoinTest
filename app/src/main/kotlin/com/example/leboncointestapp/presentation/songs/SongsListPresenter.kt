@@ -5,13 +5,16 @@ import androidx.paging.map
 import com.example.leboncointestapp.domain.GetSongsListUseCasePaged
 import com.example.leboncointestapp.presentation.songs.mappers.SongUiModelMapper
 import com.example.leboncointestapp.presentation.songs.models.SongUIModel
+import com.example.leboncointestapp.utils.Event
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 //sealed class SongsListUIState() {
@@ -33,7 +36,7 @@ interface SongsListPresenter {
 //    val uiState: Flow<SongsListUIState>
     val paginationFlow: Flow<PagingData<SongUIModel>>
 
-    val events: Flow<SongsListEvents>
+    val events: StateFlow<Event<SongsListEvents>?>
 }
 
 class SongsListPresenterImpl(
@@ -52,37 +55,10 @@ class SongsListPresenterImpl(
         }
     }
 
-    private val _events = Channel<SongsListEvents>(
-        capacity = Channel.BUFFERED
-    )
-    override val events: Flow<SongsListEvents> = _events.receiveAsFlow()
+    private val _events = MutableStateFlow<Event<SongsListEvents>?>(null)
+    override val events: StateFlow<Event<SongsListEvents>?> = _events.asStateFlow()
 
     override fun onSongClicked(songId: Long) {
-        coroutineScope.launch {
-            _events.send(SongsListEvents.OnSongClicked(songId))
-        }
+        _events.update {  Event(SongsListEvents.OnSongClicked(songId)) }
     }
-
-//    override fun getAccountOperationsList() {
-//        coroutineScope.launch {
-//            getSongsListUseCasePaged.execute().collect { result ->
-//                result.
-//                    _uiState.value = SongsListUIState.Success(
-//                        accountOperationsScreenModelMapper.toUIModel(it)
-//                    )
-//                }.onFailure {
-//                    _uiState.value = SongsListUIState.Error(
-//                        it.message.orEmpty(),
-//                        onRetry = { onRetryClicked() }
-//                    )
-//                }
-//            }
-//        }
-//    }
-//
-//    private fun onRetryClicked() {
-//        coroutineScope.launch {
-//            _events.send(SongsListEvents.OnRetryClicked)
-//        }
-//    }
 }

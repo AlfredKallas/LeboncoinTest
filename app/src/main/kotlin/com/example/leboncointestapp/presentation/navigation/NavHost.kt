@@ -1,5 +1,6 @@
 package com.example.leboncointestapp.presentation.navigation
 
+import android.widget.Toast
 import androidx.annotation.MainThread
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.fadeIn
@@ -14,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
@@ -83,10 +85,11 @@ fun MainAppNavHost() {
             }
 
             composable<AccountsList> {
+                val context = LocalContext.current
                 ScreenContent {
                     SongsListScreen(
                         onSongClicked = {
-
+                            Toast.makeText(context, "Song with id $it clicked", Toast.LENGTH_SHORT).show()
                         },
                         onBackNavigation = {
                             navController.popBackStack()

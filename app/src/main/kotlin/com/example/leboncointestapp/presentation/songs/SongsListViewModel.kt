@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.example.leboncointestapp.domain.SyncSongsListUseCase
+import com.example.leboncointestapp.utils.Event
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class SongsListViewModel(
@@ -32,7 +34,7 @@ class SongsListViewModel(
     val paginationFlow = songsListPresenter.paginationFlow
         .cachedIn(viewModelScope)
 
-    val events = songsListPresenter.events
+    val events: StateFlow<Event<SongsListEvents>?> = songsListPresenter.events
 
 //    fun getAccountOperationsList(){
 //        viewModelScope.launch {

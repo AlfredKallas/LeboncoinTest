@@ -1,5 +1,6 @@
 package com.example.leboncointestapp.presentation.songs
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,7 +49,7 @@ import com.example.leboncointestapp.presentation.error.ErrorScreen
 import com.example.leboncointestapp.presentation.songs.models.SongUIModel
 import com.example.leboncointestapp.presentation.tests.tags.operationslistscreen.AccountOperationsListScreenSelectors
 import com.example.leboncointestapp.ui.theme.LeboncoinTestAppTheme
-import com.example.leboncointestapp.utils.ObserveLifecycleAwareEvents
+import com.example.leboncointestapp.utils.ConsumeOneTimeEvents
 import com.example.leboncointestapp.utils.shimmer
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -62,7 +63,7 @@ fun SongsListScreen(
     val viewModel = koinViewModel<SongsListViewModel>()
     val pagingItems = viewModel.paginationFlow.collectAsLazyPagingItems()
 
-    viewModel.events.ObserveLifecycleAwareEvents {
+    viewModel.events.ConsumeOneTimeEvents {
         when(it) {
             is SongsListEvents.OnSongClicked -> onSongClicked.invoke(it.songId.toString())
         }
@@ -195,7 +196,9 @@ fun SongCard(
     operationIndex: Int
 ) {
     Card (
-        modifier = modifier
+        modifier = modifier.clickable(true){
+            song.onSongClicked()
+        }
     ) {
         Row(
             Modifier.fillMaxWidth()
