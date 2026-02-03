@@ -40,7 +40,6 @@ interface SongsListPresenter {
 }
 
 class SongsListPresenterImpl(
-    private val coroutineScope: CoroutineScope,
     getSongsListUseCasePaged: GetSongsListUseCasePaged,
     private val songUiModelMapper: SongUiModelMapper
 ) : SongsListPresenter, SongsListActions {

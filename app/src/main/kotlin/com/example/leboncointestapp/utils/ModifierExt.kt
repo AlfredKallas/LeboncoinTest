@@ -18,21 +18,22 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 private fun Modifier.shimmer(
-    cornerRadius: Dp = 0.dp
+    cornerRadius: Dp = 0.dp,
+    durationMillis: Int = 1000
 ): Modifier {
     val shimmerColors = listOf(
-        Color.LightGray.copy(alpha = 0.3f),
-        Color.White.copy(alpha = 0.6f),
-        Color.LightGray.copy(alpha = 0.3f)
+        Color.LightGray.copy(alpha = 0.2f),
+        Color.LightGray.copy(alpha = 1.0f),
+        Color.LightGray.copy(alpha = 0.2f),
     )
 
     val transition = rememberInfiniteTransition(label = "Shimmer")
     val translateAnim by transition.animateFloat(
-        initialValue = -400f,
-        targetValue = 1200f,
+        initialValue = 0f,
+        targetValue = 500f,
         animationSpec = infiniteRepeatable(
             animation = tween(
-                durationMillis = 1600, // slower = smoother
+                durationMillis = durationMillis, // slower = smoother
                 easing = FastOutSlowInEasing // smoother easing
             )
         ),
@@ -47,7 +48,7 @@ private fun Modifier.shimmer(
             end = Offset(translateAnim + size.width / 1.5f, size.height)
         )
         val cornerPx = cornerRadius.toPx()
-        onDrawWithContent {
+        onDrawBehind {
             drawRoundRect(
                 brush = brush,
                 cornerRadius = CornerRadius(cornerPx, cornerPx),

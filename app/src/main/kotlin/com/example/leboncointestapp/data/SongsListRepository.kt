@@ -43,7 +43,6 @@ class SongsListRepositoryImpl(
         return try {
             val response =
                 networkClient.performSuspendedNetworkCall(AlbumsSongsServiceType()) // Returns List<UserDTO>
-
             if (response.isSuccess) {
                 // 2. Store in Database within a Transaction
                 val apiModels = response.getOrNull()
@@ -51,7 +50,6 @@ class SongsListRepositoryImpl(
                 val entities = apiModels?.let { models ->
                     albumWithSongsDatabaseMapper.toDatabaseModelList(models)
                 }
-
 
                 entities?.let { database.albumsWithSongsDao().clearAndInsertAlbumsWithSongs(it) }
             }

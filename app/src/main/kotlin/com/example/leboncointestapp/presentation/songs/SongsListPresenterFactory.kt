@@ -14,7 +14,6 @@ class SongsListPresenterFactoryImpl(
 ) : SongsListPresenterFactory {
     override fun create(coroutineScope: CoroutineScope): SongsListPresenter =
         SongsListPresenterImpl(
-            coroutineScope = coroutineScope,
             getSongsListUseCasePaged = getSongsListUseCasePaged,
             songUiModelMapper =  songUiModelMapper
         )

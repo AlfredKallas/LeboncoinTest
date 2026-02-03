@@ -1,5 +1,6 @@
 package com.example.leboncointestapp.presentation.songs
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardBackspace
@@ -38,8 +41,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.paging.LoadState
-import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
@@ -50,6 +51,8 @@ import com.example.leboncointestapp.presentation.songs.models.SongUIModel
 import com.example.leboncointestapp.presentation.tests.tags.operationslistscreen.AccountOperationsListScreenSelectors
 import com.example.leboncointestapp.ui.theme.LeboncoinTestAppTheme
 import com.example.leboncointestapp.utils.ConsumeOneTimeEvents
+import com.example.leboncointestapp.utils.pagingdsl.HandlePagingItems
+import com.example.leboncointestapp.utils.pagingdsl.StablePagingItems
 import com.example.leboncointestapp.utils.shimmer
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -63,22 +66,24 @@ fun SongsListScreen(
     val viewModel = koinViewModel<SongsListViewModel>()
     val pagingItems = viewModel.paginationFlow.collectAsLazyPagingItems()
 
+    val stableItems = remember(pagingItems) { StablePagingItems(pagingItems) }
+
     viewModel.events.ConsumeOneTimeEvents {
         when(it) {
             is SongsListEvents.OnSongClicked -> onSongClicked.invoke(it.songId.toString())
         }
     }
 
-    SongsListScreen(modifier, pagingItems,
+    SongsListScreen(modifier, stableItems,
         onBackNavigation = onBackNavigation
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun SongsListScreen(
     modifier: Modifier = Modifier,
-    pagingItems: LazyPagingItems<SongUIModel>,
+    pagingItems: StablePagingItems<SongUIModel>,
     onBackNavigation: () -> Unit = {}
 ) {
     Scaffold(
@@ -108,59 +113,36 @@ fun SongsListScreen(
         Box(
             modifier = Modifier.padding(paddingValues)
         ) {
-            when (val refreshState = pagingItems.loadState.refresh) {
-                // 1. INITIAL LOAD -> Show Full Screen Spinner
-                is LoadState.Loading -> {
-                    SongsLoadingScreen()
-                }
+            val dpCacheWindow = LazyLayoutCacheWindow(ahead = 150.dp, behind = 150.dp)
 
-                // 2. INITIAL ERROR -> Show Full Screen Error
-                is LoadState.Error -> {
+            val songsListState = rememberLazyListState(
+                cacheWindow = dpCacheWindow
+            )
+
+            HandlePagingItems(pagingItems) {
+                onRefresh { SongsLoadingScreen() }
+                onError { error ->
                     ErrorScreen(
-                        message = refreshState.error.message.orEmpty(),
-                        onRetry = { pagingItems.retry() }
+                        message = error.message.orEmpty(),
+                        onRetry = { pagingItems.items.retry() }
                     )
                 }
-                // 3. SUCCESS -> Show List (Content)
-                else -> {
-                    SongsList(pagingItems = pagingItems)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SongsList(
-    pagingItems: LazyPagingItems<SongUIModel>,
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(
-        modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(
-            count = pagingItems.itemCount,
-            key = { index ->
-                pagingItems[index]?.id ?: index
-            }
-        ) { index ->
-            val song = pagingItems[index] ?: return@items
-            SongCard(
-                modifier = Modifier.testTag(AccountOperationsListScreenSelectors.OperationCardTag(index)),
-                song = song,
-                operationIndex = index
-            )
-        }
-
-        // APPEND LOADING
-        if (pagingItems.loadState.append is LoadState.Loading) {
-            item {
-                Box(modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                onSuccess { _ ->
+                    LazyColumn(
+                        state = songsListState,
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        onPagingItems(key = { it.id }) { index, song ->
+                            SongCard(
+                                modifier = Modifier.testTag(AccountOperationsListScreenSelectors.OperationCardTag(index)),
+                                song = song,
+                                operationIndex = index
+                            )
+                        }
+                        onAppendItem { CircularProgressIndicator(Modifier.padding(6.dp)) }
+                    }
                 }
             }
         }
