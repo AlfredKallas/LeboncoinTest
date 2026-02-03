@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 
+@Suppress("AssignedValueIsNeverRead")
 @Composable
 private fun Modifier.shimmer(
     cornerRadius: Dp = 0.dp,

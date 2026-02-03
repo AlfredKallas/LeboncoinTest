@@ -1,5 +1,6 @@
 package com.example.leboncointestapp.utils.pagingdsl
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyScopeMarker
@@ -20,6 +21,7 @@ class PagingHandlerScope<T : Any>(
     private var handled = false
     private val loadState = derivedStateOf { stableItems.items.loadState }.value
 
+    @SuppressLint("ComposableNaming")
     @Composable
     fun onEmpty(body: @Composable () -> Unit) {
         if (handled) return
@@ -29,6 +31,7 @@ class PagingHandlerScope<T : Any>(
         }
     }
 
+    @SuppressLint("ComposableNaming")
     @Composable
     fun onRefresh(body: @Composable () -> Unit) {
         if (handled) return
@@ -38,6 +41,7 @@ class PagingHandlerScope<T : Any>(
         }
     }
 
+    @SuppressLint("ComposableNaming")
     @Composable
     fun onSuccess(body: @Composable (StablePagingItems<T>) -> Unit) {
         if (!handled) {
@@ -46,6 +50,7 @@ class PagingHandlerScope<T : Any>(
         }
     }
 
+    @SuppressLint("ComposableNaming")
     @Composable
     fun onError(body: @Composable (Throwable) -> Unit) {
         if (handled) return
