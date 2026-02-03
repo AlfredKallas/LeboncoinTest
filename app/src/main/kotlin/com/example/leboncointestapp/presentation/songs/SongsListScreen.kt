@@ -38,14 +38,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.example.leboncointestapp.R
 import com.example.leboncointestapp.presentation.error.ErrorScreen
 import com.example.leboncointestapp.presentation.songs.models.SongUIModel
 import com.example.leboncointestapp.presentation.tests.tags.operationslistscreen.AccountOperationsListScreenSelectors
@@ -192,12 +196,17 @@ fun SongCard(
             // 2. Image (Foreground)
             AsyncImage(
                 modifier = Modifier
-                    .size(150.dp)
+                    .size(150.pxToDp())
                     .clip(RoundedCornerShape(12.dp))
                     .shimmer(loading),
                 onSuccess = {
                     loading = false
                 },
+                onError = {
+                    println("The image was not loaded because of: ${it.result.throwable.message}")
+                    loading = false
+                },
+                error = painterResource(R.drawable.placeholder_image),
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(song.thumbnailUrl)
                     .crossfade(true)
@@ -219,12 +228,15 @@ fun SongCard(
 }
 
 @Composable
+fun Int.pxToDp() = with(LocalDensity.current) { this@pxToDp.toDp() }
+
+@Composable
 fun SongsLoadingScreen() {
     LazyColumn(
         userScrollEnabled = false,
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(5) {
+        items(10) {
             PlaceHolderSongCard()
         }
     }
@@ -241,7 +253,7 @@ fun PlaceHolderSongCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(modifier = Modifier
-                .size(150.dp)
+                .size(150.pxToDp())
                 .clip(RoundedCornerShape(12.dp))
                 .shimmer(true)
             )
@@ -261,7 +273,8 @@ fun PlaceHolderSongCard(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Preview(showBackground = true)
+@PreviewLightDark
+@PreviewScreenSizes
 @Composable
 fun SongsListScreenPreview() {
     LeboncoinTestAppTheme {
@@ -296,7 +309,7 @@ fun SongsListScreenPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@PreviewLightDark
 @Composable
 private fun SongCardPreview() {
     LeboncoinTestAppTheme {
@@ -312,7 +325,8 @@ private fun SongCardPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@PreviewLightDark
+@PreviewScreenSizes
 @Composable
 private fun SongsLoadingScreenPreview() {
     LeboncoinTestAppTheme {
@@ -320,7 +334,7 @@ private fun SongsLoadingScreenPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@PreviewLightDark
 @Composable
 private fun PlaceHolderSongCardPreview() {
     LeboncoinTestAppTheme {
